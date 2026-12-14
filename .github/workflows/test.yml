@@ -1,0 +1,56 @@
+name: CI
+
+permissions: {}
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Foundry project
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: foundry-multisig-wallet
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          path: foundry-multisig-wallet
+          persist-credentials: false
+
+      - name: Check out forge-std
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: foundry-rs/forge-std
+          ref: 429be6ed31a005436cf769b5919680a53d3cefac # v1.18.0
+          path: shared-libraries/forge-std
+          persist-credentials: false
+
+      - name: Check out OpenZeppelin Contracts
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: OpenZeppelin/openzeppelin-contracts
+          ref: fcbae5394ae8ad52d8e580a3477db99814b9d565 # v5.5.0
+          path: shared-libraries/openzeppelin-contracts
+          persist-credentials: false
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with:
+          version: v1.8.5
+
+      - name: Show Forge version
+        run: forge --version
+
+      - name: Run Forge fmt
+        run: forge fmt --check
+
+      - name: Run Forge build
+        run: forge build --sizes
+
+      - name: Run Forge tests
+        run: forge test -vvv
